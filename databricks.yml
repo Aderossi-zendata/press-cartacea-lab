@@ -30,7 +30,7 @@ targets:
   prod:
     mode: production
     workspace:
-      host: https://SOSTITUISCI-CON-IL-TUO-WORKSPACE.cloud.databricks.com
+      host: https://dbc-8bf1a94c-a2dd.cloud.databricks.com/
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       prefisso: prod_
