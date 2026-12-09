@@ -1,0 +1,20 @@
+# Job da lanciare una volta (e a ogni rilascio): crea schemi e tabelle se mancano.
+resources:
+  jobs:
+    press_setup:
+      name: press_setup
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: prefisso
+          default: ${var.prefisso}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        - task_key: setup
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/tasks/setup.py
+            parameters: ["--catalogo", "{{job.parameters.catalogo}}", "--prefisso", "{{job.parameters.prefisso}}"]

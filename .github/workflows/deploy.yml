@@ -1,0 +1,37 @@
+# CD: parte quando qualcosa entra in main (merge di una Pull Request o push diretto).
+# Rilascia il bundle sul target prod e aggiorna schemi e tabelle.
+name: Deploy prod
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}        # permette anche l'avvio manuale dalla scheda Actions
+
+concurrency: deploy-prod       # mai due rilasci in parallelo
+
+jobs:
+  test:
+    name: Test unitari
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  deploy:
+    name: Rilascio su prod
+    runs-on: ubuntu-latest
+    needs: test                # si rilascia solo se i test passano
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle validate -t prod
+      - run: databricks bundle deploy -t prod
+      - name: Crea o aggiorna schemi e tabelle
+        run: databricks bundle run press_setup -t prod

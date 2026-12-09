@@ -1,0 +1,8 @@
+[project]
+name = "press-cartacea-lab"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]   # così i test trovano il pacchetto press
+testpaths = ["tests"]

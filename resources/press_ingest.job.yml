@@ -1,0 +1,61 @@
+# Il job principale: quattro task in catena, come nel documento tecnico (par. 3.6).
+resources:
+  jobs:
+    press_ingest:
+      name: press_ingest
+      max_concurrent_runs: 1            # un giro alla volta
+
+      schedule:                         # ogni 30 minuti, ora di Roma
+        quartz_cron_expression: "0 0/30 * * * ?"
+        timezone_id: Europe/Rome
+        pause_status: PAUSED            # in pausa: su Free Edition non sprechiamo quota
+
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+
+      parameters:                       # parametri del job, passati a ogni task qui sotto
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: prefisso
+          default: ${var.prefisso}
+        - name: simula_errore
+          default: "no"
+
+      environments:                     # ambiente serverless condiviso dai task
+        - environment_key: default
+          spec:
+            environment_version: "4"
+
+      tasks:
+        - task_key: acquisizione
+          environment_key: default
+          max_retries: 1
+          spark_python_task:
+            python_file: ../src/tasks/acquisizione.py
+            parameters: ["--catalogo", "{{job.parameters.catalogo}}", "--prefisso", "{{job.parameters.prefisso}}", "--run_id", "{{job.run_id}}"]
+
+        - task_key: scomposizione
+          depends_on:
+            - task_key: acquisizione
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/tasks/scomposizione.py
+            parameters: ["--catalogo", "{{job.parameters.catalogo}}", "--prefisso", "{{job.parameters.prefisso}}", "--run_id", "{{job.run_id}}"]
+
+        - task_key: analisi
+          depends_on:
+            - task_key: scomposizione
+          environment_key: default
+          max_retries: 1
+          spark_python_task:
+            python_file: ../src/tasks/analisi.py
+            parameters: ["--catalogo", "{{job.parameters.catalogo}}", "--prefisso", "{{job.parameters.prefisso}}", "--run_id", "{{job.run_id}}"]
+
+        - task_key: controlli
+          depends_on:
+            - task_key: analisi
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/tasks/controlli.py
+            parameters: ["--catalogo", "{{job.parameters.catalogo}}", "--prefisso", "{{job.parameters.prefisso}}", "--run_id", "{{job.run_id}}", "--simula_errore", "{{job.parameters.simula_errore}}"]

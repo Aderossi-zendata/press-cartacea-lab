@@ -1,0 +1,36 @@
+# Configurazione principale del bundle (Declarative Automation Bundle).
+# Descrive COSA va installato su Databricks e DOVE (i "target": dev e prod).
+bundle:
+  name: press_cartacea_lab
+
+# Le risorse (job, ecc.) stanno in file separati dentro resources/
+include:
+  - resources/*.yml
+
+# Variabili: valori che cambiano da un ambiente all'altro.
+variables:
+  catalogo:
+    description: Catalogo Unity Catalog in cui creare gli schemi
+    default: workspace
+  prefisso:
+    description: Prefisso degli schemi (dev_bronze, prod_bronze, ...)
+    default: dev_
+
+targets:
+  # Ambiente di sviluppo: ognuno ha la sua copia, i job hanno il prefisso [dev tuonome]
+  # e le pianificazioni restano in pausa.
+  dev:
+    mode: development
+    default: true
+    variables:
+      prefisso: dev_
+
+  # Ambiente "di produzione". Su Free Edition c'è un solo workspace: dev e prod convivono,
+  # separati da cartella di installazione e prefisso degli schemi.
+  prod:
+    mode: production
+    workspace:
+      host: https://SOSTITUISCI-CON-IL-TUO-WORKSPACE.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      prefisso: prod_
