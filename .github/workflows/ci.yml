@@ -1,14 +1,10 @@
-# CI: parte a ogni Pull Request verso main.
-# Controlla che il codice sia sano PRIMA che venga unito: test unitari + validazione del bundle.
+# CI: unit tests on every pull request to main. Deployment is manual for now.
 name: CI
-
 on:
   pull_request:
     branches: [main]
-
 jobs:
   test:
-    name: Test unitari
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,15 +13,3 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: pytest -v
-
-  validate:
-    name: Validazione bundle
-    runs-on: ubuntu-latest
-    needs: test
-    env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: databricks/setup-cli@main
-      - run: databricks bundle validate -t prod

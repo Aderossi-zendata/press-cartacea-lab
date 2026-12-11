@@ -1,1 +1,6 @@
 pytest
+pyyaml
+pymupdf
+requests
+build
+psycopg[binary]

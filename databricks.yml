@@ -1,36 +1,35 @@
-# Configurazione principale del bundle (Declarative Automation Bundle).
-# Descrive COSA va installato su Databricks e DOVE (i "target": dev e prod).
+# Databricks Asset Bundle: what gets deployed (jobs, tables) and where (targets dev / prod).
 bundle:
-  name: press_cartacea_lab
+  name: press_cartacea
 
-# Le risorse (job, ecc.) stanno in file separati dentro resources/
 include:
   - resources/*.yml
 
-# Variabili: valori che cambiano da un ambiente all'altro.
+artifacts:
+  press_wheel:
+    type: whl
+    build: python -m build --wheel
+    path: .
+
 variables:
-  catalogo:
-    description: Catalogo Unity Catalog in cui creare gli schemi
+  catalog:
+    description: Unity Catalog catalog
     default: workspace
-  prefisso:
-    description: Prefisso degli schemi (dev_bronze, prod_bronze, ...)
+  schema_prefix:
+    description: Schema prefix (dev_bronze, prod_bronze, ...)
     default: dev_
+  secret_scope:
+    description: Secret scope holding the DataStampa URLs (keys datastampa-url-national / -international)
+    default: press
 
 targets:
-  # Ambiente di sviluppo: ognuno ha la sua copia, i job hanno il prefisso [dev tuonome]
-  # e le pianificazioni restano in pausa.
   dev:
-    mode: development
+    mode: development       # jobs prefixed with [dev <user>], schedules paused
     default: true
     variables:
-      prefisso: dev_
-
-  # Ambiente "di produzione". Su Free Edition c'è un solo workspace: dev e prod convivono,
-  # separati da cartella di installazione e prefisso degli schemi.
+      schema_prefix: dev_
   prod:
     mode: production
-    workspace:
-      host: https://SOSTITUISCI-CON-IL-TUO-WORKSPACE.cloud.databricks.com
-      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
-      prefisso: prod_
+      schema_prefix: prod_

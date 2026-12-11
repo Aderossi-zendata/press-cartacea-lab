@@ -1,0 +1,27 @@
+# Steps 1-2: DataStampa -> bronze.datastampa_items -> silver.documents
+resources:
+  jobs:
+    press_ingest:
+      name: press_ingest
+      max_concurrent_runs: 1        # never two ingestions at the same time
+      schedule:
+        quartz_cron_expression: "0 30 6 * * ?"   # daily 06:30, full 30-day re-check (AS-IS behaviour)
+        timezone_id: Europe/Rome
+      tasks:
+        - task_key: ingest
+          environment_key: default
+          python_wheel_task:
+            package_name: press_cartacea
+            entry_point: press-ingest
+            parameters:
+              - --storage=databricks
+              - --recheck-days=30
+              - --catalog=${var.catalog}
+              - --schema-prefix=${var.schema_prefix}
+              - --secret-scope=${var.secret_scope}
+      environments:
+        - environment_key: default
+          spec:
+            client: "2"
+            dependencies:
+              - ../dist/*.whl

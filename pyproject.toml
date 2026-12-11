@@ -1,8 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "press-cartacea-lab"
+name = "press-cartacea"
 version = "0.1.0"
 requires-python = ">=3.10"
+dependencies = ["pyyaml", "pymupdf", "requests"]
+
+[project.scripts]
+press-ingest = "press.jobs.ingest:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml", "*.sql"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]   # così i test trovano il pacchetto press
+pythonpath = ["src", "."]
 testpaths = ["tests"]
+markers = ["golden: tests on the Summaries golden set (needs data/golden)"]

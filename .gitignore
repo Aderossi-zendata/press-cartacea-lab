@@ -1,5 +1,10 @@
-.databricks/
+# ambiente locale
+.venv/
 __pycache__/
 .pytest_cache/
-.venv/
 *.pyc
+.databricks/
+# segreti locali (URL DataStampa ecc.)
+.env
+# dati reali scaricati e database locale: mai in git
+data/
